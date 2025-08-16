@@ -1,12 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { UserService } from 'src/user/user.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private userService: UserService) {}
+  constructor(
+    private userService: UserService,
+    private jwtService: JwtService,
+  ) {}
 
-  async validateUser(username: string, pass: string): Promise<any> {
-    const user = await this.userService.findOne(username);
+  async validateUser(email: string, pass: string): Promise<any> {
+    const user = await this.userService.findOne(email);
     if (user && user.password === pass) {
       const { password, ...result } = user;
       return result;
@@ -14,7 +18,8 @@ export class AuthService {
     return null;
   }
 
-  async login(user: any) {
-    return user;
+  async login(user: { email: string; userId: number }) {
+    const payload = { email: user.email, userId: user.userId };
+    return { acceess_token: this.jwtService.sign(payload) };
   }
 }
